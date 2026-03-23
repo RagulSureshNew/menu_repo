@@ -400,7 +400,7 @@
             try {
                 families = await apiFetch('/api/families');
                 render();
-                setStatusBar('✅ Live data from Azure Storage — shared across all users', 'ok');
+                setStatusBar('✅ Live data from Storage — shared across all users', 'ok');
             } catch (e) {
                 setStatusBar('❌ ' + e.message + ' — is the server running?', 'error');
             }
