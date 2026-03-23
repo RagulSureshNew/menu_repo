@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Family Menu Order</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #fdf6ec;
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            color: #5a3e28;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #997755;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        /* ── Status bar ── */
+        .status-bar {
+            max-width: 680px;
+            margin: 0 auto 20px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            text-align: center;
+            display: none;
+        }
+
+        .status-bar.loading {
+            display: block;
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-bar.ok {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-bar.error {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* ── Family section ── */
+        .families {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            max-width: 680px;
+            margin: 0 auto 32px;
+        }
+
+        .family-card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            padding: 18px 22px;
+        }
+
+        .family-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .family-header input {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #5a3e28;
+            border: none;
+            border-bottom: 2px solid #e0c9a8;
+            background: transparent;
+            width: 200px;
+            padding: 2px 4px;
+            outline: none;
+        }
+
+        .family-header input:focus {
+            border-bottom-color: #c07c3a;
+        }
+
+        .remove-family {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #cc5050;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            transition: background 0.15s;
+        }
+
+        .remove-family:hover {
+            background: #fde8e8;
+        }
+
+        /* ── Menu items row ── */
+        .menu-items {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #fdf0e0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            min-width: 110px;
+            flex: 1;
+        }
+
+        .menu-item .icon {
+            font-size: 2rem;
+            margin-bottom: 4px;
+        }
+
+        .menu-item .label {
+            font-size: 0.85rem;
+            color: #7a5533;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .counter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .counter button {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.2rem;
+            line-height: 1;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform 0.1s;
+        }
+
+        .counter button:active {
+            transform: scale(0.9);
+        }
+
+        .btn-minus {
+            background: #eacba0;
+            color: #5a3e28;
+        }
+
+        .btn-plus {
+            background: #c07c3a;
+            color: #fff;
+        }
+
+        .counter .count {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #5a3e28;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        /* ── Add family button ── */
+        .add-family-btn {
+            display: block;
+            margin: 0 auto 32px;
+            padding: 10px 28px;
+            background: #5a3e28;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-family-btn:hover {
+            background: #7a5533;
+        }
+
+        /* ── Summary ── */
+        .summary {
+            max-width: 680px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            padding: 22px 28px;
+        }
+
+        .summary-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .summary-header h2 {
+            color: #5a3e28;
+            font-size: 1.25rem;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: 1px solid #e0c9a8;
+            color: #7a5533;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .refresh-btn:hover {
+            background: #fdf0e0;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .summary-table th {
+            text-align: left;
+            color: #997755;
+            font-weight: 600;
+            padding: 6px 8px;
+            border-bottom: 2px solid #f0dfc0;
+        }
+
+        .summary-table td {
+            padding: 8px 8px;
+            border-bottom: 1px solid #f5ece0;
+            color: #5a3e28;
+        }
+
+        .summary-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .totals-row td {
+            font-weight: 700;
+            background: #fdf0e0;
+        }
+
+        .grand-total {
+            margin-top: 14px;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .grand-total span {
+            background: #5a3e28;
+            color: #fff;
+            border-radius: 20px;
+            padding: 6px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .summary-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .reset-btn {
+            padding: 8px 24px;
+            background: #eacba0;
+            color: #5a3e28;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #d9b07a;
+        }
+
+        /* ── Toast ── */
+        .save-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #5a3e28;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .save-toast.show {
+            opacity: 1;
+        }
+
+        .save-toast.error {
+            background: #c0392b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>☕ Family Menu Order</h1>
+    <p class="subtitle">Track Tea, Coffee &amp; Samosa orders per family · shared across all users</p>
+
+    <div class="status-bar" id="statusBar"></div>
+
+    <div class="families" id="families"></div>
+
+    <button class="add-family-btn" onclick="addFamily()">+ Add Family</button>
+
+    <div class="summary">
+        <div class="summary-header">
+            <h2>📋 Order Summary</h2>
+            <button class="refresh-btn" onclick="loadData()">⟳ Refresh</button>
+        </div>
+        <table class="summary-table" id="summaryTable">
+            <thead>
+                <tr>
+                    <th>Family</th>
+                    <th>🍵 Tea</th>
+                    <th>☕ Coffee</th>
+                    <th>🥟 Samosa</th>
+                </tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+        </table>
+        <div class="grand-total" id="grandTotal"></div>
+        <div class="summary-actions">
+            <button class="reset-btn" onclick="resetAll()">Reset All Counts</button>
+        </div>
+    </div>
+
+    <div class="save-toast" id="saveToast"></div>
+
+    <script>
+        const ITEMS = [
+            { key: 'tea', label: 'Tea', icon: '🍵' },
+            { key: 'coffee', label: 'Coffee', icon: '☕' },
+            { key: 'samosa', label: 'Samosa', icon: '🥟' },
+        ];
+
+        let families = [];
+        let _nameDebounces = {};
+        let _toastTimer = null;
+
+        // ── API helpers ─────────────────────────────────────────────
+
+        async function apiFetch(url, opts = {}) {
+            const r = await fetch(url, {
+                headers: { 'Content-Type': 'application/json' },
+                ...opts,
+            });
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(data.error || r.statusText);
+            return data;
+        }
+
+        // ── Load ─────────────────────────────────────────────────────
+
+        async function loadData() {
+            setStatusBar('⏳ Loading…', 'loading');
+            try {
+                families = await apiFetch('/api/families');
+                render();
+                setStatusBar('✅ Live data from Azure Storage — shared across all users', 'ok');
+            } catch (e) {
+                setStatusBar('❌ ' + e.message + ' — is the server running?', 'error');
+            }
+        }
+
+        // ── Family operations ─────────────────────────────────────────
+
+        async function addFamily(name) {
+            const id = String(Date.now());
+            const family = { id, name: name || 'New Family', counts: { tea: 0, coffee: 0, samosa: 0 } };
+            families.push(family);
+            render();
+            try {
+                await apiFetch('/api/families', { method: 'POST', body: JSON.stringify(family) });
+                toast('💾 Saved');
+            } catch (e) {
+                toast('❌ ' + e.message, true);
+            }
+        }
+
+        async function removeFamily(id) {
+            families = families.filter(f => f.id !== id);
+            render();
+            try {
+                await apiFetch('/api/families/' + encodeURIComponent(id), { method: 'DELETE' });
+            } catch (e) {
+                toast('❌ ' + e.message, true);
+            }
+        }
+
+        async function updateCount(id, key, delta) {
+            const fam = families.find(f => f.id === id);
+            if (!fam) return;
+            fam.counts[key] = Math.max(0, fam.counts[key] + delta);
+            render();
+            try {
+                await apiFetch('/api/families/' + encodeURIComponent(id), {
+                    method: 'PUT',
+                    body: JSON.stringify(fam),
+                });
+                toast('💾 Saved');
+            } catch (e) {
+                toast('❌ ' + e.message, true);
+            }
+        }
+
+        function updateName(id, value) {
+            const fam = families.find(f => f.id === id);
+            if (!fam) return;
+            fam.name = value || 'Family';
+            updateSummary();
+            clearTimeout(_nameDebounces[id]);
+            _nameDebounces[id] = setTimeout(async () => {
+                try {
+                    await apiFetch('/api/families/' + encodeURIComponent(id), {
+                        method: 'PUT',
+                        body: JSON.stringify(fam),
+                    });
+                    toast('💾 Saved');
+                } catch (e) {
+                    toast('❌ ' + e.message, true);
+                }
+            }, 600);
+        }
+
+        async function resetAll() {
+            families.forEach(f => { f.counts = { tea: 0, coffee: 0, samosa: 0 }; });
+            render();
+            try {
+                await Promise.all(
+                    families.map(f =>
+                        apiFetch('/api/families/' + encodeURIComponent(f.id), {
+                            method: 'PUT',
+                            body: JSON.stringify(f),
+                        })
+                    )
+                );
+                toast('💾 Reset & saved');
+            } catch (e) {
+                toast('❌ ' + e.message, true);
+            }
+        }
+
+        // ── Render ────────────────────────────────────────────────────
+
+        function render() {
+            renderFamilies();
+            updateSummary();
+        }
+
+        function renderFamilies() {
+            const container = document.getElementById('families');
+            container.innerHTML = '';
+
+            families.forEach(fam => {
+                const card = document.createElement('div');
+                card.className = 'family-card';
+
+                const header = document.createElement('div');
+                header.className = 'family-header';
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.value = fam.name;
+                nameInput.placeholder = 'Family name';
+                nameInput.maxLength = 100;
+                nameInput.addEventListener('input', e => updateName(fam.id, e.target.value));
+
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-family';
+                removeBtn.textContent = '✕';
+                removeBtn.title = 'Remove family';
+                removeBtn.addEventListener('click', () => removeFamily(fam.id));
+
+                header.appendChild(nameInput);
+                header.appendChild(removeBtn);
+
+                const menuRow = document.createElement('div');
+                menuRow.className = 'menu-items';
+
+                ITEMS.forEach(item => {
+                    const cell = document.createElement('div');
+                    cell.className = 'menu-item';
+                    cell.innerHTML = `
+          <span class="icon">${item.icon}</span>
+          <span class="label">${item.label}</span>
+          <div class="counter">
+            <button class="btn-minus">−</button>
+            <span class="count">${fam.counts[item.key]}</span>
+            <button class="btn-plus">+</button>
+          </div>`;
+                    cell.querySelector('.btn-minus').addEventListener('click', () => updateCount(fam.id, item.key, -1));
+                    cell.querySelector('.btn-plus').addEventListener('click', () => updateCount(fam.id, item.key, 1));
+                    menuRow.appendChild(cell);
+                });
+
+                card.appendChild(header);
+                card.appendChild(menuRow);
+                container.appendChild(card);
+            });
+        }
+
+        function updateSummary() {
+            const tbody = document.getElementById('summaryBody');
+            tbody.innerHTML = '';
+
+            let totals = { tea: 0, coffee: 0, samosa: 0 };
+
+            families.forEach(fam => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+        <td>${escapeHtml(fam.name)}</td>
+        <td>${fam.counts.tea}</td>
+        <td>${fam.counts.coffee}</td>
+        <td>${fam.counts.samosa}</td>`;
+                tbody.appendChild(tr);
+                totals.tea += fam.counts.tea;
+                totals.coffee += fam.counts.coffee;
+                totals.samosa += fam.counts.samosa;
+            });
+
+            if (families.length > 0) {
+                const tr = document.createElement('tr');
+                tr.className = 'totals-row';
+                tr.innerHTML = `
+        <td><strong>Total</strong></td>
+        <td><strong>${totals.tea}</strong></td>
+        <td><strong>${totals.coffee}</strong></td>
+        <td><strong>${totals.samosa}</strong></td>`;
+                tbody.appendChild(tr);
+            }
+
+            document.getElementById('grandTotal').innerHTML = families.length === 0
+                ? '<em style="color:#aaa">No families added yet.</em>'
+                : `<span>🍵 Tea: ${totals.tea}</span>
+         <span>☕ Coffee: ${totals.coffee}</span>
+         <span>🥟 Samosa: ${totals.samosa}</span>`;
+        }
+
+        // ── UI helpers ─────────────────────────────────────────────────
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function setStatusBar(msg, type) {
+            const bar = document.getElementById('statusBar');
+            bar.textContent = msg;
+            bar.className = 'status-bar ' + type;
+        }
+
+        function toast(msg, isError) {
+            const el = document.getElementById('saveToast');
+            el.textContent = msg;
+            el.className = 'save-toast show' + (isError ? ' error' : '');
+            clearTimeout(_toastTimer);
+            _toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+        }
+
+        // ── Start ───────────────────────────────────────────────────────
+        loadData();
+    </script>
+</body>
+
+</html>
